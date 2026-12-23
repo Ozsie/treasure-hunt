@@ -1,0 +1,42 @@
+{
+  "presentLocation": "Under sängen i gästrummet, bakom den blå resväskan!",
+  "startClue": "Din jakt börjar i vardagsrummet. Hitta fråga 1 vid soffan!",
+  "questions": [
+    {
+      "note": "Vilken färg har soffan?",
+      "type": "choice",
+      "options": [
+        "Röd",
+        "Blå",
+        "Grön",
+        "Grå"
+      ],
+      "answers": [
+        "Blå"
+      ],
+      "clue": "Nästa fråga finns där det är kallt och magneter fastnar: köket!"
+    },
+    {
+      "note": "Hur många trappsteg leder ner till källaren?",
+      "type": "number",
+      "answers": [
+        "12"
+      ],
+      "clue": "Gå ner dit där tvättmaskinen brummar."
+    },
+    {
+      "note": "Vilket ord står på kylskåpsmagneten?",
+      "type": "text",
+      "answers": [
+        "paris"
+      ],
+      "clue": "Nästa utmaning är ett spel! Samla paketen i snön."
+    },
+    {
+      "note": "Minispel: hoppa över snöhögar och samla paket",
+      "type": "game",
+      "goal": 5,
+      "clue": ""
+    }
+  ]
+}
