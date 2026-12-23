@@ -155,6 +155,12 @@
   @keyframes breathe { to { transform:translateY(-1px); } }
   #mini { display:none; margin-top:12px; }
   #minic { width:100%; display:block; border:3px solid #fff; box-shadow:0 0 0 3px #000; touch-action:none; background:#150a64; }
+  #wait { display:none; text-align:center; }
+  #wait canvas { width:136px; height:192px; display:block; margin:0 auto; animation:wbob 1.2s steps(2) infinite alternate; }
+  @keyframes wbob { to { transform:translateY(-6px); } }
+  #wait h2 { font-family:'Press Start 2P'; font-size:14px; color:var(--gold); line-height:1.5; margin:10px 0; }
+  #wzz { font-family:'Press Start 2P'; font-size:12px; color:#fff; height:16px; }
+  #wcount { font-family:'Press Start 2P'; font-size:11px; color:var(--cyan); margin-top:10px; }
   .talk { display:flex; align-items:flex-start; gap:16px; }
   .portrait { width:76px; height:76px; flex:none; object-fit:cover; object-position:top; image-rendering:auto; border:3px solid #fff; box-shadow:0 0 0 3px #000, 3px 3px 0 3px var(--pink); background:#0c0640; }
   .talk .clue { position:relative; flex:1; min-width:0; }
@@ -183,6 +189,14 @@
   <div id="dots"></div>
 </div>
 
+<div id="wait" class="card">
+  <div id="wzz"></div>
+  <canvas id="waitc" width="34" height="48"></canvas>
+  <h2>JAKTEN ÄR INTE REDO ÄNNU…</h2>
+  <div>Kom tillbaka när det är dags! ♡</div>
+  <div id="wcount"></div>
+</div>
+
 <div id="reveal" class="card">
   <div style="font-size:46px">🎁</div>
   <h2>DU KLARADE DET!</h2>
@@ -196,18 +210,38 @@
 
 <script>
 // Data lives in answers.json (edit that file, not this one).
-let PRESENT_LOCATION = "", START_CLUE = "", QUESTIONS = [], N = 0;
+let PRESENT_LOCATION = "", START_CLUE = "", QUESTIONS = [], N = 0, START_TIME = 0, waitTimer = null;
+
+function fmt(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return (d ? d + 'd ' : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function checkWait() {
+  clearInterval(waitTimer);
+  $('game').style.display = 'none'; $('reveal').style.display = 'none'; $('wait').style.display = 'block'; $('reset').style.display = 'none';
+  const t = new Date(START_TIME);
+  const upd = () => {
+    if (Date.now() >= START_TIME) { clearInterval(waitTimer); $('wait').style.display = 'none'; $('game').style.display = ''; $('reset').style.display = ''; render(); return; }
+    $('wcount').textContent = 'STARTAR ' + t.toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + fmt(START_TIME - Date.now());
+    const c = $('waitc'), x = c.getContext('2d'), k = Math.floor(Date.now() / 400);
+    x.clearRect(0, 0, 34, 48); x.drawImage(spr('idle', k % 6), 0, 0);
+    $('wzz').textContent = ['z', 'zZ', 'zZZ', 'zZZz'][k % 4];
+  };
+  upd(); waitTimer = setInterval(upd, 400);
+}
 
 const $ = id => document.getElementById(id);
 const KEY = 'xmasQuest';
 let done = +localStorage.getItem(KEY) || 0;
-const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const norm = s => s.normalize('NFC').trim().toLocaleLowerCase('sv').replace(/\s+/g, ' ');
 const cheers = ["Jippie! ♡", "Sugoi~! ✨", "Bra jobbat!", "Kawaii! ★", "Nu närmar vi oss!", "Kör hårt!", "Daebak!"];
 
 function bubble(t) { const b = $('bubble'); b.textContent = t; b.classList.add('show'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('show'), 1800); }
 
 function render(animate) {
+  if (!N) return;
   stopMini();
+  if (START_TIME && Date.now() < START_TIME) { if ($('wait').style.display !== 'block') checkWait(); return; }
   const frac = N ? done / N : 0;
   // girl travels along the track, stopping just before the gift
   const trackW = $('scene').clientWidth - 36;
@@ -265,6 +299,7 @@ function stopMini() {
 }
 function startMini(goal) {
   stopMini();
+  goal = Math.max(1, parseInt(goal, 10) || 5);
   const c = $('minic'), x = c.getContext('2d'), G = 118, CW = 320;
   $('mini').style.display = 'block';
   const s = mini = { got: 0, y: 0, vy: 0, obs: [], pres: [], next: .6, t: 0, hit: 0, last: performance.now(), over: false };
@@ -326,7 +361,7 @@ function submit(btn) {
 }
 $('go').onclick = () => submit();
 $('ans').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
-$('reset').onclick = () => { if (confirm('Börja om?')) { done = 0; localStorage.removeItem(KEY); $('game').style.display = ''; $('reveal').style.display = 'none'; render(); } };
+$('reset').onclick = () => { if (START_TIME && Date.now() < START_TIME) return; if (confirm('Börja om?')) { done = 0; localStorage.removeItem(KEY); $('game').style.display = ''; $('reveal').style.display = 'none'; render(); } };
 window.addEventListener('resize', () => { if (!mini) render(); });
 
 // ---------- confetti ----------
@@ -510,7 +545,7 @@ showGirl(); drawGift(0); setInterval(showGirl, 130);
 let gg = 0; setInterval(() => { gg ^= 1; drawGift(gg); }, 500);
 
 fetch('answers.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
-  PRESENT_LOCATION = d.presentLocation; START_CLUE = d.startClue || ''; QUESTIONS = d.questions; N = QUESTIONS.length;
+  PRESENT_LOCATION = d.presentLocation; START_CLUE = d.startClue || ''; START_TIME = d.startTime ? new Date(d.startTime).getTime() || 0 : 0; QUESTIONS = d.questions; N = QUESTIONS.length;
   if (done > N) done = N;
   render();
 }).catch(() => { $('q').textContent = 'Kunde inte ladda answers.json (servera mappen över http).'; $('ans').style.display = $('go').style.display = 'none'; });

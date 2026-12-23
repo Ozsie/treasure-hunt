@@ -1,41 +1,61 @@
 {
-  "presentLocation": "Under sängen i gästrummet, bakom den blå resväskan!",
+  "presentLocation": "Tillsammans med sina kompisar, finglasen och dukarna!",
+  "startTime": "2026-12-24T06:30",
   "startClue": "Din jakt börjar i vardagsrummet. Hitta fråga 1 vid soffan!",
   "questions": [
     {
-      "note": "Vilken färg har soffan?",
-      "type": "choice",
-      "options": [
-        "Röd",
-        "Blå",
-        "Grön",
-        "Grå"
-      ],
+      "note": "Tomten behöver många tallrikar gröt för att klara av julafton! Lös ekvationen för att svara på frågan, hur många tallrikar gröt äter tomten till frukost? T+O+M+(T*E), T=1, O=2, M=3, E=4.",
+      "type": "number",
       "answers": [
-        "Blå"
+        "10"
       ],
       "clue": "Nästa fråga finns där det är kallt och magneter fastnar: köket!"
     },
     {
-      "note": "Hur många trappsteg leder ner till källaren?",
-      "type": "number",
-      "answers": [
-        "12"
-      ],
-      "clue": "Gå ner dit där tvättmaskinen brummar."
-    },
-    {
-      "note": "Vilket ord står på kylskåpsmagneten?",
+      "note": "Dvoraks kusiner firar helst jul i värmen, vilken sorts katt behöver riktigt varmt för att växa?",
       "type": "text",
       "answers": [
-        "paris"
+        "lussekatt",
+        "lussekatter",
+        "lussekatten",
+        "lussekatterna",
+        "lusse katt",
+        "lusse katter",
+        "lusse katten",
+        "lusse katterna",
+        "lusse-katt",
+        "lusse-katter",
+        "lusse-katten",
+        "lusse-katterna"
       ],
       "clue": "Nästa utmaning är ett spel! Samla paketen i snön."
     },
     {
       "note": "Minispel: hoppa över snöhögar och samla paket",
       "type": "game",
-      "goal": 5,
+      "goal": 10,
+      "clue": "Nästa fråga finns bakom ett kreativt bord."
+    },
+    {
+      "note": "Tomten reser över hela världen, vi har inte kommit riktigt så långt. Hur många olika städer finns på kylskåpet?",
+      "type": "number",
+      "answers": [
+        "3"
+      ],
+      "clue": "Nästa fråga vaktas av Dvorak (men det är ingen fara, hon vägrar gå in i den)."
+    },
+    {
+      "note": "Allting har blivit förvirrat och om kastat. Ta reda på vad som tomten har glömt genom att lösa anagrammet LJUGARN.",
+      "type": "text",
+      "answers": [
+        "julgran"
+      ],
+      "clue": "Nästa utmaning är ett spel! Samla paketen i snön."
+    },
+    {
+      "note": "Minispel: hoppa över snöhögar och samla paket",
+      "type": "game",
+      "goal": 10,
       "clue": ""
     }
   ]
